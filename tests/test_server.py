@@ -35,8 +35,23 @@ class LocalHTTPTests(unittest.TestCase):
         self.assertNotIn(self.server.token.encode(), body)
         self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
         self.assertEqual(headers['Cache-Control'], 'no-store')
-        for asset in ('/app.js', '/style.css'):
+        for asset in ('/app.js', '/messages.js', '/style.css'):
             self.assertEqual(self.request(asset)[0], 200)
+
+    def test_browser_language_preserves_estimate_fields(self):
+        for language, heading, label in (
+            ('en-PH', 'Wait time simulator', 'Preorder'),
+            ('zh-CN', '等候时间试算', '现在预订'),
+        ):
+            headers = {'Accept-Language': language}
+            self.assertIn(heading, self.request('/', headers=headers)[2].decode())
+            body = json.dumps(example('dining'))
+            headers['Content-Type'] = 'application/json'
+            status, _, raw = self.request('/api/estimate', 'POST', body, headers)
+            self.assertEqual(status, 200)
+            estimate = json.loads(raw)['preorder']
+            self.assertIn(label, estimate['label'])
+            self.assertIn('从现在还需等待', estimate['parts'])
 
     def test_health_requires_session(self):
         self.assertEqual(self.request('/api/health', authorized=False)[0], 401)

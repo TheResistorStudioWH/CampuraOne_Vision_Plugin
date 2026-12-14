@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from .estimator import stamp
+from .localization import tr
 
 NAMES = {
     'dining': '餐饮 · 7 单线上 + 9 单线下',
@@ -17,7 +18,7 @@ NAMES = {
 
 def example(name='dining', now=None):
     if name not in NAMES:
-        raise ValueError('未知示例')
+        raise ValueError(tr('未知示例'))
     now = now or datetime.now(timezone.utc)
     current = stamp(now)
     data = {
